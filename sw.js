@@ -1,5 +1,5 @@
 // يخلي التطبيق يفتح بدون نت
-const V = 'mkhzn-v1';
+const V = 'mkhzn-v2';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const HOSTS = ['www.gstatic.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
