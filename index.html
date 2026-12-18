@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>مخزني</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#2563eb;--g:#16a34a;--r:#dc2626;--o:#f59e0b;--bg:#f3f4f6;--tx:#111827;--mu:#6b7280}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Cairo',system-ui,sans-serif;font-size:18px;background:var(--bg);color:var(--tx);padding-bottom:90px}
+button,input{font-family:inherit;font-size:inherit}
+h2{margin:8px 0 14px;font-size:24px}
+.mu{color:var(--mu);font-size:15px}
+.top{position:sticky;top:0;z-index:5;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-weight:800;font-size:22px}
+.top small{display:block;font-weight:400;font-size:14px;opacity:.9}
+.ghost{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:14px}
+.big{display:block;width:100%;min-height:76px;border:0;border-radius:18px;background:#fff;color:var(--tx);font-weight:800;font-size:21px;margin:0 0 12px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:12px;cursor:pointer}
+.big.pri{background:var(--p);color:#fff}
+.big.grn{background:var(--g);color:#fff}
+.big.red{background:var(--r);color:#fff}
+.big:disabled{opacity:.5}
+.card{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.row{display:flex;align-items:center;gap:12px;cursor:pointer}
+.grow{flex:1;min-width:0}
+.grow b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis}
+.th{width:68px;height:68px;border-radius:12px;object-fit:cover;background:#e5e7eb;flex:none}
+.ph{display:flex;align-items:center;justify-content:center;font-size:30px}
+.qty{font-size:32px;font-weight:800;min-width:52px;text-align:center}
+.qty.ok{color:var(--g)}.qty.low{color:var(--o)}.qty.out{color:var(--r)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:8px;padding:1px 8px;color:#fff}
+.tag.ok{background:var(--g)}.tag.low{background:var(--o)}.tag.out{background:var(--r)}
+input{width:100%;border:2px solid #d1d5db;border-radius:14px;padding:14px;background:#fff;margin:4px 0 12px;min-height:54px}
+input:focus{outline:0;border-color:var(--p)}
+label{font-weight:700;display:block}
+label.chk{display:flex;align-items:center;gap:8px;font-weight:400;margin-bottom:14px}
+label.chk input{width:24px;height:24px;min-height:0;margin:0}
+.auth{max-width:420px;margin:0 auto;padding:30px 20px;text-align:center}
+.auth form{text-align:right}
+.logo{font-size:64px}
+.err{background:#fee2e2;color:#991b1b;border-radius:12px;padding:10px;margin:10px 0;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -2px 8px rgba(0,0,0,.12);z-index:6}
+nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font-size:13px;font-weight:700;color:var(--mu);position:relative}
+nav button span{display:block;font-size:26px}
+nav button.on{color:var(--p)}
+nav button.scanb span{background:var(--p);color:#fff;border-radius:50%;width:50px;height:50px;line-height:50px;margin:-22px auto 2px;box-shadow:0 2px 8px rgba(37,99,235,.5)}
+.badge{position:absolute;top:2px;left:50%;margin-left:6px;background:var(--r);color:#fff;border-radius:10px;font-size:12px;min-width:20px;padding:0 5px}
+.chips{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.chip{border:2px solid #d1d5db;background:#fff;border-radius:20px;padding:8px 16px;font-weight:700;white-space:nowrap}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:16px;padding:12px 4px;text-align:center;font-weight:700;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.stat b{display:block;font-size:30px}
+.fab{position:fixed;bottom:96px;right:16px;left:16px;max-width:608px;margin:auto;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px 28px}
+.sheet .x{float:left;border:0;background:#e5e7eb;border-radius:50%;width:42px;height:42px;font-size:20px}
+.pic{display:block;width:170px;height:170px;object-fit:cover;border-radius:18px;margin:6px auto 10px;background:#e5e7eb}
+.center{text-align:center}
+.bigqty{font-size:44px;font-weight:800}
+.modes{display:flex;gap:10px;margin:12px 0}
+.modes button{flex:1;min-height:64px;border-radius:16px;border:3px solid #d1d5db;background:#fff;font-weight:800;font-size:20px}
+.modes button.on.add{background:var(--g);border-color:var(--g);color:#fff}
+.modes button.on.remove{background:var(--r);border-color:var(--r);color:#fff}
+.stepper{display:flex;gap:8px;align-items:center;margin:6px 0 10px}
+.stepper input{text-align:center;font-size:30px;font-weight:800;margin:0}
+.sb{flex:none;width:68px;height:68px;border:0;border-radius:16px;background:var(--p);color:#fff;font-size:34px;font-weight:800}
+.photo{display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px dashed var(--p);border-radius:18px;min-height:150px;margin:8px 0 14px;color:var(--p);font-weight:800;cursor:pointer;overflow:hidden}
+.photo img{width:100%;max-height:260px;object-fit:cover}
+.photo input{display:none}
+.small{border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:#e5e7eb;margin:4px 0}
+.small.d{background:#fee2e2;color:#991b1b}
+.small.y{background:#fef3c7;color:#92400e}
+.small.p{background:var(--p);color:#fff}
+#reader{width:100%;min-height:200px;background:#000;border-radius:16px;overflow:hidden;margin:10px 0}
+#toast{position:fixed;top:70px;left:12px;right:12px;z-index:50;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.t{background:#111827;color:#fff;padding:14px 16px;border-radius:14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3);max-width:600px;margin:0 auto;width:100%}
+.t.ok{background:var(--g)}.t.err{background:var(--r)}.t.warn{background:var(--o)}
+.unread{border:3px solid var(--o)}
+.net{background:#92400e;color:#fff;text-align:center;padding:6px 10px;font-weight:700;font-size:15px}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+.sep{height:1px;background:#e5e7eb;margin:12px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="modal"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, getDocs, writeBatch, serverTimestamp, increment, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, waitForPendingWrites } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ============================================================
+   الخطوة المهمة: الصق إعدادات Firebase بتاعتك هنا (من Project settings)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCPyAsmZchGuQFabRN6yOBZCSQAeeb8CJo",
+  authDomain: "stok-b866e.firebaseapp.com",
+  projectId: "stok-b866e",
+  storageBucket: "stok-b866e.firebasestorage.app",
+  messagingSenderId: "206869527008",
+  appId: "1:206869527008:web:77cd323bb6bc030b075385"
+};
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+if (firebaseConfig.apiKey.startsWith('PASTE')) {
+  $('#app').innerHTML = `<div class="auth"><div class="logo">⚙️</div><h1>لسه الإعدادات ناقصة</h1><p>افتح ملف <b>index.html</b> وحط إعدادات Firebase بتاعتك في أول السكريبت (مكتوب عليها "PASTE"). الخطوات كلها في ملف README.</p></div>`;
+  throw new Error('Firebase config missing');
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = getFirestore(app); }
+const auth2 = getAuth(initializeApp(firebaseConfig, 'second')); // لعمل حسابات الموظفين بدون ما المدير يخرج
+
+let me = null, items = new Map(), notifs = [], users = [], unsubs = [];
+let view = 'home', setupBusy = false, authMsg = '';
+let stockQ = '', stockF = 'all';
+let modalState = {}, scanner = null, scanHandled = false, dirty = false, deferred = null;
+const offMsg = () => navigator.onLine ? '' : ' (محفوظ على الجهاز وهيترفع لما النت يرجع)';
+
+/* ---------- أدوات ---------- */
+const toEmail = u => 'u' + [...new TextEncoder().encode(u.trim().toLowerCase())].map(b => b.toString(16).padStart(2,'0')).join('') + '@mkhzn.app';
+const clean = s => String(s || '').trim().replace(/[\/\s]+/g, '_').slice(0, 100);
+const minOf = it => it.minQty ?? 5;
+const status = it => it.qty <= 0 ? {c:'out', t:'نفذ'} : it.qty <= minOf(it) ? {c:'low', t:'قرب يخلص'} : {c:'ok', t:'متوفر'};
+const fmt = ts => ts && ts.toDate ? ts.toDate().toLocaleString('ar-EG-u-nu-latn', {dateStyle:'short', timeStyle:'short'}) : '';
+const isAdmin = () => me && me.role === 'admin';
+
+function toast(msg, type = '', ms = 3500) {
+  const d = document.createElement('div');
+  d.className = 't ' + type; d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(() => d.remove(), ms);
+}
+function beep(f = 880, d = .15, at = 0) {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    const o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination); o.frequency.value = f; g.gain.value = .25;
+    o.start(a.currentTime + at); o.stop(a.currentTime + at + d);
+  } catch (e) {}
+}
+const alarm = () => { beep(700, .2, 0); beep(900, .2, .3); beep(700, .2, .6); };
+
+function authErr(e) {
+  const c = e.code || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return 'اسم المستخدم أو كلمة السر غلط';
+  if (c.includes('email-already')) return 'الاسم ده مستخدم قبل كده، اختار اسم تاني';
+  if (c.includes('weak-password')) return 'كلمة السر ضعيفة، اكتب 6 حروف أو أرقام على الأقل';
+  if (c.includes('network')) return 'مفيش إنترنت';
+  if (c.includes('too-many')) return 'محاولات كتير، استنى شوية وجرب تاني';
+  if (c.includes('operation-not-allowed')) return 'لازم تفعّل تسجيل الدخول بالإيميل والباسورد من Firebase';
+  if (c.includes('permission-denied')) return 'مفيش صلاحية. اتأكد إن قواعد Firestore اتنشرت';
+  return 'حصلت مشكلة: ' + (e.code || e.message);
+}
+
+function fileToDataURL(file, max = 320, q = .65) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * s), h = Math.round(img.height * s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+/* ---------- الدخول ---------- */
+onAuthStateChanged(auth, async u => {
+  if (setupBusy) return;
+  if (!u) { stopListeners(); me = null; closeModal(); await showAuth(); return; }
+  await boot(u);
+});
+
+async function showAuth() {
+  const msg = authMsg; authMsg = '';
+  let done = true;
+  try { done = (await getDoc(doc(db, 'meta', 'setup'))).exists(); } catch (e) { done = true; }
+  $('#app').innerHTML = done ? `
+    <div class="auth"><div class="logo">📦</div><h1>مخزني</h1><p class="mu">إدارة المخزون بسهولة</p>
+    ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+    <form data-form="login">
+      <label>اسم المستخدم</label><input id="lu" autocomplete="username" required maxlength="15">
+      <label>كلمة السر</label><input id="lp" class="pw" type="password" autocomplete="current-password" required>
+      <label class="chk"><input type="checkbox" data-act="togglepw"> إظهار كلمة السر</label>
+      <button class="big pri">دخول</button>
+    </form></div>` : `
+    <div class="auth"><div class="logo">👑</div><h1>أول مرة؟</h1><p class="mu">سجّل حساب المدير (صاحب المحل). الحساب ده هو اللي هيعمل حسابات الموظفين.</p>
+    ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+    <form data-form="setup">
+      <label>اسمك</label><input id="sn" required maxlength="30">
+      <label>اسم المستخدم (حروف أو أرقام، لحد 15)</label><input id="su" required maxlength="15" autocomplete="username">
+      <label>كلمة السر (6 على الأقل)</label><input id="sp" class="pw" type="password" required minlength="6" autocomplete="new-password">
+      <label class="chk"><input type="checkbox" data-act="togglepw"> إظهار كلمة السر</label>
+      <button class="big pri">إنشاء حساب المدير</button>
+    </form></div>`;
+}
+
+async function boot(u) {
+  try {
+    const s = await getDoc(doc(db, 'users', u.uid));
+    if (!s.exists() || s.data().active === false) {
+      authMsg = 'الحساب ده مش شغال. كلّم المدير.'; await signOut(auth); return;
+    }
+    me = { uid: u.uid, ...s.data() };
+    renderApp(); startListeners(); go('home');
+  } catch (e) {
+    if (e.code === 'unavailable' || !navigator.onLine) { $('#app').innerHTML = '<div class="auth"><div class="logo">📴</div><h1>مفيش نت</h1><p>افتح التطبيق مرة واحدة والنت شغال علشان يشتغل بدون نت بعد كده.</p><button class="big pri" onclick="location.reload()">جرب تاني</button></div>'; return; }
+    authMsg = authErr(e); await signOut(auth);
+  }
+}
+
+function stopListeners() { unsubs.forEach(f => f()); unsubs = []; items = new Map(); notifs = []; users = []; }
+
+function startListeners() {
+  const er = e => { console.error(e); toast('مشكلة في الصلاحيات. راجع قواعد Firestore', 'err', 6000); };
+  unsubs.push(onSnapshot(collection(db, 'items'), snap => {
+    items = new Map(); snap.forEach(d => items.set(d.id, { id: d.id, ...d.data() })); refresh();
+  }, er));
+  unsubs.push(onSnapshot(doc(db, 'users', me.uid), s => {
+    if (!s.exists() || s.data().active === false) { authMsg = 'تم إيقاف حسابك.'; signOut(auth); }
+  }, () => {}));
+  if (isAdmin()) {
+    let first = true;
+    unsubs.push(onSnapshot(query(collection(db, 'notifications'), orderBy('at', 'desc'), limit(50)), snap => {
+      if (!first) snap.docChanges().forEach(ch => {
+        if (ch.type === 'added' && !ch.doc.metadata.hasPendingWrites) alertNew(ch.doc.data());
+      });
+      first = false;
+      notifs = snap.docs.map(d => ({ id: d.id, ...d.data() })); refresh();
+    }, er));
+    unsubs.push(onSnapshot(collection(db, 'users'), snap => {
+      users = snap.docs.map(d => ({ id: d.id, ...d.data() })); refresh();
+    }, er));
+  }
+}
+
+function alertNew(n) {
+  const msg = `${n.itemName} ${n.type === 'out' ? 'نفذ' : 'قرب يخلص'} (باقي ${n.qty})`;
+  toast('⚠️ ' + msg, 'warn', 9000); alarm();
+  try { if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification('⚠️ تنبيه مخزون', { body: msg }); } catch (e) {}
+}
+
+/* ---------- الهيكل ---------- */
+function renderApp() {
+  const adm = isAdmin();
+  $('#app').innerHTML = `
+  <header class="top"><div>📦 مخزني<small>${esc(me.name)}${adm ? ' (المدير)' : ''}</small></div><button class="ghost" data-act="logout">خروج</button></header>
+  <div class="net" id="net" hidden>📴 مفيش نت — شغلك محفوظ وهيترفع لوحده لما النت يرجع</div>
+  <main id="content"></main>
+  <nav id="nav">
+    <button data-act="nav" data-v="home"><span>🏠</span>الرئيسية</button>
+    <button data-act="nav" data-v="stock"><span>📦</span>المخزون</button>
+    <button class="scanb" data-act="scan"><span>📷</span>مسح</button>
+    ${adm ? `<button data-act="nav" data-v="alerts"><span>🔔</span>التنبيهات<i class="badge" id="bd" hidden></i></button>
+    <button data-act="nav" data-v="more"><span>⚙️</span>الإدارة</button>` : ''}
+  </nav>`;
+}
+function netUI() { const n = $('#net'); if (n) n.hidden = navigator.onLine; }
+function updateNav() {
+  netUI();
+  const grp = { users: 'more', log: 'more' }[view] || view;
+  document.querySelectorAll('#nav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === grp));
+  const n = notifs.filter(x => !x.read).length, bd = $('#bd');
+  if (bd) { bd.hidden = !n; bd.textContent = n; }
+  document.title = n ? `(${n}) مخزني` : 'مخزني';
+}
+function go(v) {
+  view = v; $('#content').innerHTML = views[v].shell(); views[v].fill && views[v].fill(); updateNav(); window.scrollTo(0, 0);
+}
+function refresh() { if (!me || !views[view]) return; views[view].fill && views[view].fill(); updateNav(); }
+
+const itemRow = it => {
+  const s = status(it);
+  return `<div class="card row" data-act="open" data-id="${esc(it.id)}">
+    ${it.image ? `<img class="th" src="${esc(it.image)}">` : '<div class="th ph">📦</div>'}
+    <div class="grow"><b>${it.important ? '⭐ ' : ''}${esc(it.name)}</b><div class="mu">${esc(it.barcode)}</div><span class="tag ${s.c}">${s.t}</span></div>
+    <div class="qty ${s.c}">${it.qty}</div></div>`;
+};
+
+/* ---------- الشاشات ---------- */
+const views = {
+  home: {
+    shell: () => `<h2>أهلاً يا ${esc(me.name)} 👋</h2>
+      <button class="big pri" data-act="scan" style="min-height:110px;font-size:26px">📷<br>امسح الباركود</button>
+      <button class="big" data-act="nav" data-v="stock">📦<br>شوف المخزون</button>
+      <button class="big" id="instb" data-act="install" hidden>📲 ثبّت التطبيق على الموبايل</button><div id="hx"></div>`,
+    fill: () => {
+      const ib = $('#instb'); if (ib) ib.hidden = !deferred;
+      if (!isAdmin()) return;
+      const all = [...items.values()];
+      const low = all.filter(i => i.important && i.qty <= minOf(i));
+      const un = notifs.filter(n => !n.read).length;
+      $('#hx').innerHTML = `<div class="stats">
+        <div class="stat"><b>${all.length}</b>عدد الأصناف</div>
+        <div class="stat"><b style="color:var(--o)">${all.filter(i => i.qty <= minOf(i)).length}</b>قربت تخلص</div>
+        <div class="stat" data-act="nav" data-v="alerts"><b style="color:var(--r)">${un}</b>تنبيهات جديدة</div></div>
+        ${low.length ? `<h2>⚠️ أصناف مهمة قربت تخلص</h2>${low.map(itemRow).join('')}` : ''}`;
+    }
+  },
+  stock: {
+    shell: () => `<input id="q" placeholder="🔍 دوّر بالاسم أو الباركود" value="${esc(stockQ)}">
+      <div class="chips">
+        <button class="chip" data-act="filter" data-f="all">الكل</button>
+        <button class="chip" data-act="filter" data-f="low">⚠️ قرب يخلص</button>
+        <button class="chip" data-act="filter" data-f="imp">⭐ المهم</button></div>
+      <div id="list"></div>
+      <button class="big pri fab" data-act="scan">📷 مسح / إضافة صنف جديد</button>`,
+    fill: () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === stockF));
+      const q = stockQ.trim().toLowerCase();
+      const list = [...items.values()]
+        .filter(i => !q || i.name.toLowerCase().includes(q) || String(i.barcode).toLowerCase().includes(q))
+        .filter(i => stockF === 'all' || (stockF === 'low' && i.qty <= minOf(i)) || (stockF === 'imp' && i.important))
+        .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+      $('#list').innerHTML = list.length ? list.map(itemRow).join('') + '<div style="height:80px"></div>'
+        : '<div class="empty">مفيش أصناف هنا.<br>دوس على "مسح" علشان تضيف أول صنف 📷</div>';
+    }
+  },
+  alerts: {
+    shell: () => `<h2>🔔 التنبيهات</h2>
+      ${typeof Notification !== 'undefined' && Notification.permission !== 'granted' ? '<button class="big" data-act="enablenotif">🔔 فعّل التنبيهات على الموبايل</button>' : ''}
+      <button class="small" data-act="readall">✔ علّم الكل كمقروء</button><div id="list"></div>`,
+    fill: () => {
+      $('#list').innerHTML = notifs.length ? notifs.map(n => {
+        const it = items.get(n.itemId);
+        return `<div class="card row ${n.read ? '' : 'unread'}">
+          ${it && it.image ? `<img class="th" src="${esc(it.image)}">` : '<div class="th ph">📦</div>'}
+          <div class="grow"><b>${n.type === 'out' ? '🔴 نفذ' : '🟠 قرب يخلص'}: ${esc(n.itemName)}</b>
+          <div class="mu">باقي ${n.qty} • سحب بواسطة ${esc(n.by)} • ${fmt(n.at)}</div>
+          ${it ? `<button class="small p" data-act="open" data-id="${esc(n.itemId)}">فتح الصنف</button> ` : ''}
+          ${n.read ? '' : `<button class="small" data-act="read" data-id="${n.id}">✔ تمام</button>`}</div></div>`;
+      }).join('') : '<div class="empty">مفيش تنبيهات 👍</div>';
+    }
+  },
+  more: {
+    shell: () => `<h2>⚙️ الإدارة</h2>
+      <button class="big" data-act="nav" data-v="users">👥<br>الموظفين</button>
+      <button class="big" data-act="nav" data-v="log">🧾<br>سجل الحركات</button>
+      <button class="big" data-act="export">📥<br>تحميل المخزون (ملف إكسل)</button>`
+  },
+  users: {
+    shell: () => `<button class="small" data-act="nav" data-v="more">⬅ رجوع</button><h2>👥 الموظفين</h2>
+      <div class="card"><b>إضافة موظف جديد</b>
+      <form data-form="adduser">
+        <label>اسم الموظف</label><input id="an" required maxlength="30">
+        <label>اسم المستخدم (لحد 15 حرف)</label><input id="au" required maxlength="15">
+        <label>كلمة السر (6 على الأقل)</label><input id="ap" class="pw" required minlength="6">
+        <button class="big grn" style="min-height:60px">➕ إنشاء الحساب</button>
+      </form></div><div id="list"></div>`,
+    fill: () => {
+      $('#list').innerHTML = users.map(u => `<div class="card row" style="cursor:default">
+        <div class="th ph">${u.role === 'admin' ? '👑' : '👤'}</div>
+        <div class="grow"><b>${esc(u.name)}</b><div class="mu">${esc(u.username)} • ${u.role === 'admin' ? 'مدير' : 'موظف'} • ${u.active === false ? '⛔ موقوف' : '✅ شغال'}</div></div>
+        ${u.id !== me.uid ? `<button class="small ${u.active === false ? 'p' : 'd'}" data-act="toggleuser" data-id="${u.id}">${u.active === false ? 'تفعيل' : 'إيقاف'}</button>` : ''}</div>`).join('');
+    }
+  },
+  log: {
+    shell: () => `<button class="small" data-act="nav" data-v="more">⬅ رجوع</button><h2>🧾 آخر الحركات</h2><div id="list"><div class="empty">بحمّل...</div></div>`,
+    fill: async () => {
+      if (views.log.loaded) return; views.log.loaded = true;
+      try {
+        const s = await getDocs(query(collection(db, 'logs'), orderBy('at', 'desc'), limit(100)));
+        const icon = { add: '➕ إضافة', remove: '➖ سحب', new: '🆕 صنف جديد' };
+        $('#list').innerHTML = s.docs.length ? s.docs.map(d => { const l = d.data(); return `<div class="card">
+          <b>${icon[l.type] || ''} ${l.type === 'new' ? '' : l.amount} — ${esc(l.itemName)}</b>
+          <div class="mu">${l.before} ← ${l.after} • ${esc(l.by)} • ${fmt(l.at)}</div></div>`; }).join('') : '<div class="empty">مفيش حركات لسه</div>';
+      } catch (e) { $('#list').innerHTML = '<div class="empty">تعذر تحميل السجل</div>'; }
+      setTimeout(() => views.log.loaded = false, 500);
+    }
+  }
+};
+
+/* ---------- نافذة منبثقة ---------- */
+function openModal(html) {
+  $('#modal').innerHTML = `<div class="ov" data-act="overlay"><div class="sheet"><button class="x" data-act="close">✕</button>${html}</div></div>`;
+}
+async function stopScanner() {
+  const s = scanner; scanner = null;
+  if (s) { try { await s.stop(); } catch (e) {} try { s.clear(); } catch (e) {} }
+}
+function closeModal() { stopScanner(); $('#modal').innerHTML = ''; modalState = {}; }
+
+const stepper = (id, val, min) => `<div class="stepper">
+  <button type="button" class="sb" data-act="step" data-t="${id}" data-d="1" data-min="${min}">＋</button>
+  <input id="${id}" type="number" inputmode="numeric" min="${min}" value="${val}">
+  <button type="button" class="sb" data-act="step" data-t="${id}" data-d="-1" data-min="${min}">－</button></div>`;
+
+/* ---------- الماسح ---------- */
+async function openScanner() {
+  scanHandled = false;
+  openModal(`<h2>📷 وجّه الكاميرا على الباركود</h2>
+    <div id="reader"></div><div id="camerr"></div>
+    <div class="sep"></div>
+    <form data-form="manual"><label>أو اكتب رقم الباركود بإيدك</label>
+      <input id="mb" inputmode="numeric" placeholder="رقم الباركود">
+      <button class="big pri" style="min-height:58px">بحث</button></form>
+    <button type="button" class="small" data-act="nobarcode">الصنف ده ملوش باركود</button>`);
+  try {
+    const F = window.Html5QrcodeSupportedFormats;
+    scanner = new Html5Qrcode('reader', {
+      formatsToSupport: F ? [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.QR_CODE] : undefined,
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false
+    });
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 150 } },
+      code => { if (scanHandled) return; scanHandled = true; beep(); closeModal(); handleBarcode(code); }, () => {});
+  } catch (e) {
+    scanner = null;
+    const c = $('#camerr'); if (c) c.innerHTML = '<div class="err">الكاميرا مش شغالة. اسمح للموقع باستخدام الكاميرا، أو اكتب الباركود تحت.</div>';
+    const r = $('#reader'); if (r) r.style.display = 'none';
+  }
+}
+
+async function handleBarcode(raw) {
+  const code = clean(raw);
+  if (!code) return toast('اكتب الباركود الأول', 'err');
+  if (!items.has(code)) {
+    try { const s = await getDoc(doc(db, 'items', code)); if (s.exists()) items.set(code, { id: code, ...s.data() }); } catch (e) {}
+  }
+  items.has(code) ? openItem(code) : openNewForm(code);
+}
+
+/* ---------- صنف موجود: إضافة / سحب ---------- */
+function openItem(id) {
+  if (!items.get(id)) return toast('الصنف مش موجود', 'err');
+  modalState = { id, mode: 'remove', amt: 1 }; renderItemModal();
+}
+function renderItemModal() {
+  const it = items.get(modalState.id); if (!it) return closeModal();
+  const { mode, amt } = modalState, s = status(it), adm = isAdmin();
+  openModal(`
+    ${it.image ? `<img class="pic" src="${esc(it.image)}">` : ''}
+    <div class="center"><h2 style="margin:0">${it.important ? '⭐ ' : ''}${esc(it.name)}</h2>
+    <div class="mu">${esc(it.barcode)}</div>
+    <div class="mu">الكمية الحالية</div><div class="bigqty qty ${s.c}">${it.qty}</div><span class="tag ${s.c}">${s.t}</span></div>
+    <div class="modes">
+      <button class="add ${mode === 'add' ? 'on' : ''}" data-act="mode" data-m="add">➕ إضافة</button>
+      <button class="remove ${mode === 'remove' ? 'on' : ''}" data-act="mode" data-m="remove">➖ سحب</button></div>
+    <label class="center">العدد</label>${stepper('amt', amt, 1)}
+    <div class="center mu">الكمية بعد التأكيد: <b id="prev" style="font-size:22px"></b></div>
+    <button id="cf" class="big ${mode === 'add' ? 'grn' : 'red'}" style="margin-top:12px" data-act="confirm">${mode === 'add' ? '✅ تأكيد الإضافة' : '✅ تأكيد السحب'}</button>
+    ${adm ? `<div class="sep"></div>
+      <button class="small y" data-act="star">${it.important ? '⭐ شيل من المهم' : '☆ ضيف للمهم (يوصلك تنبيه لما يقل)'}</button>
+      <button class="small" data-act="edit">✏️ تعديل الاسم / الصورة / حد التنبيه</button>
+      <button class="small d" data-act="del">🗑 مسح الصنف</button>` : ''}`);
+  updatePrev();
+}
+function updatePrev() {
+  const it = items.get(modalState.id), p = $('#prev'); if (!it || !p) return;
+  const v = it.qty + (modalState.mode === 'add' ? 1 : -1) * (modalState.amt || 0);
+  p.textContent = v; p.style.color = v < 0 ? 'var(--r)' : '';
+}
+
+function adjust(id, delta) {
+  const it = items.get(id);
+  if (!it) throw new Error('missing');
+  const before = it.qty, after = before + delta;
+  if (after < 0) throw new Error('neg');
+  const bt = writeBatch(db);
+  bt.update(doc(db, 'items', id), { qty: increment(delta), updatedAt: serverTimestamp(), lastBy: me.name });
+  bt.set(doc(collection(db, 'logs')), { type: delta > 0 ? 'add' : 'remove', itemId: id, itemName: it.name, amount: Math.abs(delta), before, after, by: me.name, uid: me.uid, at: serverTimestamp() });
+  let notified = false;
+  if (delta < 0 && it.important && after <= minOf(it)) {
+    bt.set(doc(collection(db, 'notifications')), { itemId: id, itemName: it.name, qty: after, type: after === 0 ? 'out' : 'low', by: me.name, read: false, at: serverTimestamp() });
+    notified = true;
+  }
+  if (!navigator.onLine) dirty = true;
+  bt.commit().catch(() => toast('تعذر حفظ العملية. راجع الكمية وجرب تاني', 'err', 6000));
+  return { name: it.name, after, notified };
+}
+
+function confirmAdjust() {
+  const { id, mode, amt } = modalState;
+  if (!(amt > 0)) return toast('اكتب عدد صح', 'err');
+  try {
+    const r = adjust(id, mode === 'add' ? amt : -amt);
+    closeModal();
+    toast(`${mode === 'add' ? 'تمت إضافة' : 'تم سحب'} ${amt} — ${r.name}. المتبقي: ${r.after}` + (navigator.onLine ? (r.notified ? ' ✔️ تم تنبيه المدير' : '') : offMsg()), 'ok', 5000);
+  } catch (e) {
+    toast(e.message === 'neg' ? 'العدد المطلوب أكتر من الموجود' : 'حصلت مشكلة، جرب تاني', 'err');
+  }
+}
+
+/* ---------- صنف جديد ---------- */
+function openNewForm(code) {
+  modalState = { barcode: code, photo: null };
+  openModal(`<h2>🆕 صنف جديد</h2>
+    <div class="mu">الباركود: ${esc(code)}</div>
+    <label class="photo" id="ph"><span style="font-size:46px">📸</span>صوّر الصنف
+      <input type="file" accept="image/*" capture="environment" id="nf"></label>
+    <label>اسم الصنف</label><input id="nn" placeholder="مثال: كوكا كولا" maxlength="60">
+    <label>العدد</label>${stepper('nq', 1, 0)}
+    <button class="big grn" data-act="savenew">💾 حفظ الصنف</button>`);
+}
+async function saveNew(btn) {
+  const name = $('#nn').value.trim(), qty = parseInt($('#nq').value);
+  if (!modalState.photo) return toast('لازم تصوّر الصنف الأول', 'err');
+  if (!name) return toast('اكتب اسم الصنف', 'err');
+  if (isNaN(qty) || qty < 0) return toast('اكتب العدد صح', 'err');
+  btn.disabled = true;
+  const code = modalState.barcode;
+  try {
+    const b = writeBatch(db);
+    b.set(doc(db, 'items', code), { name, barcode: code, qty, minQty: 5, important: false, image: modalState.photo, createdBy: me.name, lastBy: me.name, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    b.set(doc(collection(db, 'logs')), { type: 'new', itemId: code, itemName: name, amount: qty, before: 0, after: qty, by: me.name, uid: me.uid, at: serverTimestamp() });
+    b.commit().catch(() => toast('تعذر حفظ الصنف. ممكن يكون موجود قبل كده', 'err', 6000));
+    if (!navigator.onLine) dirty = true;
+    closeModal(); toast(`تم حفظ ${name} (${qty})` + offMsg(), 'ok', 5000);
+  } catch (e) { btn.disabled = false; toast('الصنف ده ممكن يكون موجود قبل كده أو حصلت مشكلة', 'err'); }
+}
+
+/* ---------- تعديل (المدير) ---------- */
+function openEdit() {
+  const it = items.get(modalState.id); if (!it) return;
+  modalState = { id: it.id, photo: null };
+  openModal(`<h2>✏️ تعديل الصنف</h2>
+    <label class="photo" id="ph"><img src="${esc(it.image || '')}" ${it.image ? '' : 'hidden'}>${it.image ? '' : '<span style="font-size:46px">📸</span>'}<span>غيّر الصورة</span>
+      <input type="file" accept="image/*" capture="environment" id="nf"></label>
+    <label>اسم الصنف</label><input id="nn" value="${esc(it.name)}" maxlength="60">
+    <label>نبّهني لما الكمية توصل أو تقل عن</label>${stepper('nm', minOf(it), 0)}
+    <button class="big pri" data-act="saveedit">💾 حفظ</button>`);
+}
+async function saveEdit(btn) {
+  const name = $('#nn').value.trim(), min = parseInt($('#nm').value);
+  if (!name) return toast('اكتب اسم الصنف', 'err');
+  btn.disabled = true;
+  const data = { name, minQty: isNaN(min) ? 5 : min, updatedAt: serverTimestamp(), lastBy: me.name };
+  if (modalState.photo) data.image = modalState.photo;
+  try { const id = modalState.id; updateDoc(doc(db, 'items', id), data).catch(() => toast('تعذر حفظ التعديل', 'err')); if (!navigator.onLine) dirty = true; toast('تم الحفظ' + offMsg(), 'ok'); openItem(id); }
+  catch (e) { btn.disabled = false; toast('حصلت مشكلة', 'err'); }
+}
+
+/* ---------- الأحداث ---------- */
+const acts = {
+  async scan() { openScanner(); },
+  nav(el) { go(el.dataset.v); },
+  close() { closeModal(); },
+  overlay(el, e) { if (e.target === el) closeModal(); },
+  filter(el) { stockF = el.dataset.f; views.stock.fill(); },
+  open(el) { openItem(el.dataset.id); },
+  mode(el) { modalState.mode = el.dataset.m; renderItemModal(); },
+  step(el) {
+    const i = $('#' + el.dataset.t), min = parseInt(el.dataset.min);
+    i.value = Math.max(min, (parseInt(i.value) || 0) + parseInt(el.dataset.d));
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+  },
+  confirm(el) { confirmAdjust(el); },
+  savenew(el) { saveNew(el); },
+  saveedit(el) { saveEdit(el); },
+  edit() { openEdit(); },
+  nobarcode() { const c = 'N' + Date.now().toString(36).toUpperCase(); closeModal(); openNewForm(c); },
+  async star() {
+    const it = items.get(modalState.id); if (!it) return;
+    try { updateDoc(doc(db, 'items', it.id), { important: !it.important }).catch(() => toast('تعذر الحفظ', 'err')); if (!navigator.onLine) dirty = true; toast(it.important ? 'اتشال من المهم' : '⭐ اتضاف للمهم. هيجيلك تنبيه لما يقل', 'ok'); }
+    catch (e) { return toast('حصلت مشكلة', 'err'); }
+    setTimeout(() => items.get(it.id) && renderItemModal(), 400);
+  },
+  async del() {
+    const it = items.get(modalState.id);
+    if (!it || !confirm(`متأكد إنك عايز تمسح "${it.name}"؟`)) return;
+    try { deleteDoc(doc(db, 'items', it.id)).catch(() => toast('تعذر المسح', 'err')); if (!navigator.onLine) dirty = true; closeModal(); toast('تم المسح' + offMsg(), 'ok'); } catch (e) { toast('حصلت مشكلة', 'err'); }
+  },
+  async read(el) { try { await updateDoc(doc(db, 'notifications', el.dataset.id), { read: true }); } catch (e) {} },
+  async readall() {
+    const un = notifs.filter(n => !n.read); if (!un.length) return;
+    const b = writeBatch(db); un.forEach(n => b.update(doc(db, 'notifications', n.id), { read: true }));
+    try { await b.commit(); } catch (e) {}
+  },
+  async enablenotif() {
+    try { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'تم تفعيل التنبيهات ✅' : 'مش مسموح. فعّلها من إعدادات المتصفح', p === 'granted' ? 'ok' : 'err'); go('alerts'); } catch (e) {}
+  },
+  async toggleuser(el) {
+    const u = users.find(x => x.id === el.dataset.id); if (!u) return;
+    try { await updateDoc(doc(db, 'users', u.id), { active: u.active === false }); } catch (e) { toast('حصلت مشكلة', 'err'); }
+  },
+  export() {
+    const rows = [['الاسم', 'الباركود', 'الكمية', 'حد التنبيه', 'مهم']];
+    [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'ar')).forEach(i => rows.push([i.name, i.barcode, i.qty, minOf(i), i.important ? 'نعم' : 'لا']));
+    const csv = '\ufeff' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'المخزون.csv'; a.click(); toast('تم تحميل الملف', 'ok');
+  },
+  togglepw(el) { el.closest('form').querySelectorAll('.pw').forEach(i => i.type = el.checked ? 'text' : 'password'); },
+  async install() { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; const b = $('#instb'); if (b) b.hidden = true; },
+  logout() { if (confirm('تخرج من الحساب؟')) signOut(auth); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el && acts[el.dataset.act]) acts[el.dataset.act](el, e);
+});
+
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'q') { stockQ = e.target.value; views.stock.fill(); }
+  if (id === 'amt') { modalState.amt = parseInt(e.target.value) || 0; updatePrev(); }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'nf' || !e.target.files[0]) return;
+  try {
+    modalState.photo = await fileToDataURL(e.target.files[0]);
+    $('#ph').innerHTML = `<img src="${modalState.photo}"><span>غيّر الصورة</span><input type="file" accept="image/*" capture="environment" id="nf">`;
+  } catch (err) { toast('الصورة مش شغالة، جرب تاني', 'err'); }
+});
+
+const forms = {
+  async login() {
+    if (!navigator.onLine) { authMsg = 'تسجيل الدخول محتاج نت (أول مرة بس)'; return showAuth(); }
+    const u = $('#lu').value.trim(), p = $('#lp').value;
+    try { await signInWithEmailAndPassword(auth, toEmail(u), p); }
+    catch (e) { authMsg = authErr(e); showAuth(); }
+  },
+  async setup() {
+    if (!navigator.onLine) return toast('محتاج نت', 'err');
+    const name = $('#sn').value.trim(), u = $('#su').value.trim(), p = $('#sp').value;
+    setupBusy = true;
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, toEmail(u), p);
+      const b = writeBatch(db);
+      b.set(doc(db, 'users', cred.user.uid), { name, username: u, role: 'admin', active: true, createdAt: serverTimestamp() });
+      b.set(doc(db, 'meta', 'setup'), { done: true, at: serverTimestamp() });
+      await b.commit();
+      setupBusy = false; await boot(cred.user);
+    } catch (e) { setupBusy = false; try { await signOut(auth); } catch (x) {} authMsg = authErr(e); showAuth(); }
+  },
+  async adduser() {
+    if (!navigator.onLine) return toast('إنشاء حساب موظف محتاج نت', 'err');
+    const name = $('#an').value.trim(), u = $('#au').value.trim(), p = $('#ap').value;
+    try {
+      const cred = await createUserWithEmailAndPassword(auth2, toEmail(u), p);
+      const uid = cred.user.uid; await signOut(auth2);
+      await setDoc(doc(db, 'users', uid), { name, username: u, role: 'staff', active: true, createdAt: serverTimestamp() });
+      toast(`تم عمل حساب ${name} ✅`, 'ok'); $('#an').value = $('#au').value = $('#ap').value = '';
+    } catch (e) { toast(authErr(e), 'err', 5000); }
+  },
+  manual() { const v = $('#mb').value; if (!clean(v)) return toast('اكتب الباركود الأول', 'err'); closeModal(); handleBarcode(v); }
+};
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.form; if (forms[f]) forms[f](); });
+
+/* ---------- النت والتثبيت ---------- */
+window.addEventListener('offline', () => { netUI(); toast('📴 مفيش نت. كمّل شغلك عادي وهيترفع بعدين', 'warn', 5000); });
+window.addEventListener('online', () => {
+  netUI();
+  if (dirty) waitForPendingWrites(db).then(() => { dirty = false; toast('✅ تم رفع كل التغييرات', 'ok', 5000); }).catch(() => {});
+  else toast('رجع النت ✅', 'ok', 2500);
+});
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; const b = $('#instb'); if (b) b.hidden = false; });
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+</script>
+</body>
+</html>
